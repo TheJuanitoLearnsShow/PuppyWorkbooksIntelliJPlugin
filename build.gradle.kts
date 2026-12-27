@@ -15,3 +15,9 @@ dependencies {
         testFramework(TestFrameworkType.Platform)
     }
 }
+
+tasks.processResources {
+    from("Schemas") {
+        into("Schemas")
+    }
+}

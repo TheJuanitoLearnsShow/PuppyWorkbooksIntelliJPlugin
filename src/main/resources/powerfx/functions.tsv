@@ -1,0 +1,148 @@
+# PAC CLI Power Fx formula names and signature parameter labels, sourced from Microsoft's formula reference.
+Abs|number|Absolute value
+Acos|number|Arccosine in radians
+Acot|number|Arccotangent in radians
+AddColumns|table, columnName, formula, ...|Adds calculated columns to a table
+And|logicalValue, ...|Logical conjunction
+Asin|number|Arcsine in radians
+AsType|record, type|Treats a record reference as a table type
+Atan|number|Arctangent in radians
+Atan2|x, y|Arctangent from x and y coordinates
+Average|table, formula|Average of numeric values
+Blank||Blank value
+Boolean|value|Converts a value to Boolean
+Char|characterCode|Character for a code point
+Clear|collection|Removes all records from a collection
+ClearCollect|collection, record, ...|Clears and then fills a collection
+Coalesce|value, ...|First non-blank value
+Collect|collection, record, ...|Adds records to a collection
+ColorFade|color, fadeAmount|Fades a color
+ColorValue|colorString|Converts a CSS or hexadecimal color
+Column|dynamicValue, columnName|Reads a column from a Dynamic value
+ColumnNames|dynamicValue|Returns column names from a Dynamic value
+Concat|table, formula, separator|Concatenates values from a table
+Concatenate|string, ...|Concatenates text values
+Cos|angle|Cosine of an angle in radians
+Cot|angle|Cotangent of an angle in radians
+Count|table|Counts numeric values in a single-column table
+CountA|table|Counts non-blank table records
+CountIf|table, condition, ...|Counts records matching a condition
+CountRows|table|Counts table records
+Date|year, month, day|Creates a date value
+DateAdd|date, amount, unit|Adds an interval to a date
+DateDiff|startDate, endDate, unit|Difference between dates
+DateTime|year, month, day, hour, minute, second, milliseconds|Creates a date and time value
+DateTimeValue|text, languageCode|Converts text to a date and time
+DateValue|text, languageCode|Converts text to a date
+Day|date|Day portion of a date
+Dec2Hex|number, digits|Converts a decimal number to hexadecimal text
+Decimal|value, languageCode|Converts a value to a decimal number
+Degrees|radians|Converts radians to degrees
+Distinct|table, formula|Returns distinct values in a single-column table
+DropColumns|table, columnName, ...|Removes columns from a table
+EDate|date, months|Adds or subtracts months from a date
+EncodeHTML|text|Encodes HTML-sensitive characters
+EncodeUrl|text|URL-encodes text
+EndsWith|text, endText|Checks whether text ends with a string
+EOMonth|date, months|Returns the last day of a month offset
+Error|errorRecord|Creates or passes through an error
+Exp|number|Raises e to a power
+Exit||Exits the Power Fx script or REPL
+Filter|table, condition, ...|Filters records by a formula
+Find|findText, withinText, startIndex|Finds text within another string
+First|table|Returns the first record
+FirstN|table, count|Returns the first records
+Float|value, languageCode|Converts a value to a floating-point number
+ForAll|table, formula|Evaluates a formula for each record
+GUID|string|Converts text to a GUID or creates a GUID
+Help||Displays Power Fx host help
+Hex2Dec|hexText|Converts hexadecimal text to a number
+Hour|dateTime|Hour portion of a date and time
+If|condition, result, elseResult, ...|Conditional expression
+IfError|value, replacement, ...|Handles errors in an expression
+Index|table, index|Returns a record at an ordered position
+Int|number|Rounds down to an integer
+IsBlank|value|Checks whether a value is blank
+IsBlankOrError|value|Checks for blank or error
+IsEmpty|table|Checks whether a table has no records
+IsError|value|Checks whether a value is an error
+IsMatch|text, pattern, options|Checks text against a regular expression
+IsNumeric|text|Checks whether text represents a number
+IsToday|dateTime|Checks whether a date is today
+JSON|dataStructure, format|Serializes a value or table as JSON text
+Language||Returns the current language tag
+Last|table|Returns the last record
+LastN|table, count|Returns the last records
+Left|text, numberOfCharacters|Returns characters from the start of text
+Len|text|Length of text
+Ln|number|Natural logarithm
+Log|number, base|Logarithm in a specified base
+LookUp|table, condition, formula|Finds a record matching a condition
+Lower|text|Converts text to lowercase
+Match|text, pattern, options|Returns the first regular-expression match
+MatchAll|text, pattern, options|Returns all regular-expression matches
+Max|table, formula|Maximum of numeric values
+Mid|text, start, numberOfCharacters|Returns characters from the middle of text
+Min|table, formula|Minimum of numeric values
+Minute|dateTime|Minute portion of a date and time
+Mod|number, divisor|Remainder after division
+Month|dateTime|Month portion of a date
+Not|logicalValue|Logical negation
+Notify|message, notificationType, timeout|Displays a notification
+Now||Current date and time
+OptionSetInfo|optionSetValue|Returns information about an option-set value
+Or|logicalValue, ...|Logical disjunction
+ParseJSON|jsonText, type|Parses JSON into a Dynamic or typed value
+Patch|dataSource, baseRecord, changeRecord, ...|Creates or modifies records
+Pi||The value of pi
+PlainText|htmlText|Removes HTML and XML tags
+Power|base, exponent|Raises a number to a power
+Proper|text|Capitalizes the first letter of each word
+Radians|degrees|Converts degrees to radians
+Rand||Random number from zero to one
+RandBetween|bottom, top|Random integer in an inclusive range
+Refresh|dataSource|Refreshes a data source
+Remove|dataSource, record, ...|Removes records from a data source
+RenameColumns|tableOrRecord, oldColumnName, newColumnName, ...|Renames columns in a table or record
+Replace|text, start, numberOfCharacters, replacementText|Replaces a portion of text
+RGBA|red, green, blue, alpha|Creates a color from RGBA components
+Right|text, numberOfCharacters|Returns characters from the end of text
+Round|number, numDigits|Rounds a number
+RoundDown|number, numDigits|Rounds down a number
+RoundUp|number, numDigits|Rounds up a number
+Search|table, searchString, column, ...|Finds records containing text in specified columns
+Second|dateTime|Second portion of a date and time
+Sequence|records, start, step|Creates a numbered single-column table
+Set|variable, value|Sets a global variable
+ShowColumns|table, columnName, ...|Returns a table with selected columns
+Shuffle|table|Returns a randomly ordered table
+Sin|angle|Sine of an angle in radians
+Sort|table, formula, sortOrder|Sorts a table by a formula
+SortByColumns|table, column, sortOrder, ...|Sorts a table by one or more columns
+Split|text, separator|Splits text into a single-column table
+Sqrt|number|Square root
+StartsWith|text, startText|Checks whether text starts with a string
+StdevP|table, formula|Population standard deviation
+Substitute|text, oldText, newText, instanceNumber|Replaces matching text
+Sum|table, formula|Sum of numeric values
+Summarize|table, groupColumn, aggregationColumn, formula, ...|Groups and summarizes table records
+Switch|value, match, result, ...|Matches a value against alternatives
+Table|record, ...|Creates a table from records
+Tan|angle|Tangent of an angle in radians
+Text|value, format, languageCode|Formats a value as text
+Time|hour, minute, second, milliseconds|Creates a time value
+TimeValue|text, languageCode|Converts text to a time value
+TimeZoneOffset|dateTime|UTC offset in minutes
+Today||Current date without a time component
+Trace|message, traceSeverity, customRecord, traceOptions|Records diagnostic information
+Trim|text|Removes extra spaces around and between words
+TrimEnds|text|Removes extra spaces from the ends of text
+Trunc|number, numDigits|Truncates a number
+UniChar|codePoint|Returns the character for a Unicode code point
+Upper|text|Converts text to uppercase
+Value|text, languageCode|Converts text to a number
+VarP|table, formula|Population variance
+Weekday|dateTime, startOfWeek|Day of week as a number
+WeekNum|dateTime, startOfWeek|Week number of the year
+With|record, formula|Evaluates a formula in a record scope
+Year|dateTime|Year portion of a date
