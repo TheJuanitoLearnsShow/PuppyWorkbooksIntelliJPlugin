@@ -11,6 +11,8 @@ object PowerFxTokenTypes {
         IElementType("POWERFX_UNTERMINATED_IDENTIFIER", PowerFxLanguage)
     @JvmField
     val FUNCTION: IElementType = IElementType("POWERFX_FUNCTION", PowerFxLanguage)
+    val FUNCTION_NAME: IElementType = IElementType("POWERFX_FUNCTION_NAME", PowerFxLanguage)
+    val RECORD_FIELD_NAME: IElementType = IElementType("POWERFX_RECORD_FIELD_NAME", PowerFxLanguage)
     @JvmField
     val KEYWORD: IElementType = IElementType("POWERFX_KEYWORD", PowerFxLanguage)
     val NUMBER: IElementType = IElementType("POWERFX_NUMBER", PowerFxLanguage)

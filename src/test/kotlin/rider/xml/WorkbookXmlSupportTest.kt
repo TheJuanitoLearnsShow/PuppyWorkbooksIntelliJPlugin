@@ -1,10 +1,14 @@
 package rider.xml
 
+import com.intellij.codeInsight.intention.impl.QuickEditAction
 import com.intellij.codeInsight.lookup.LookupElement
 import com.intellij.codeInsight.lookup.LookupElementPresentation
 import com.intellij.ide.highlighter.XmlFileType
 import com.intellij.lang.injection.InjectedLanguageManager
+import com.intellij.openapi.command.WriteCommandAction
+import com.intellij.openapi.fileTypes.FileTypeManager
 import com.intellij.openapi.vfs.newvfs.impl.VfsRootAccess
+import com.intellij.psi.PsiDocumentManager
 import com.intellij.psi.PsiErrorElement
 import com.intellij.psi.util.PsiTreeUtil
 import com.intellij.psi.xml.XmlFile
@@ -12,6 +16,7 @@ import com.intellij.psi.xml.XmlTag
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import com.intellij.xml.XmlElementDescriptor
 import junit.framework.TestCase
+import rider.powerfx.PowerFxFileType
 import rider.powerfx.PowerFxLanguage
 import rider.powerfx.PowerFxTokenTypes
 import rider.xml.WorkbookXmlSchemaProvider
@@ -126,6 +131,20 @@ class WorkbookXmlSupportTest : BasePlatformTestCase() {
         assertTrue(injectedElement.getContainingFile().getText().contains("If(Amount > 0"))
     }
 
+    fun testQuickEditOpensPowerFxFragmentsFromTextAndCData() {
+        assertSame(PowerFxFileType.INSTANCE, FileTypeManager.getInstance().getFileTypeByFileName("fragment.powerfx"))
+
+        val worksheet = configureXml(
+            "<WorkSheet><Cells><WorkCell><Formula>Sum(1, 2)</Formula></WorkCell></Cells></WorkSheet>"
+        )
+        invokeQuickEdit(worksheet, "Sum(1, 2)")
+
+        val cdataWorksheet = configureXml(
+            "<WorkSheet><Cells><WorkCell><Formula><![CDATA[Sum(1, 2)]]></Formula></WorkCell></Cells></WorkSheet>"
+        )
+        invokeQuickEdit(cdataWorksheet, "Sum(1, 2)")
+    }
+
     fun testCompletionOffersFunctionNamesAndParameterSignaturesInWorksheetXml() {
         myFixture.configureByText(
             XmlFileType.INSTANCE,
@@ -186,6 +205,32 @@ class WorkbookXmlSupportTest : BasePlatformTestCase() {
 
     private fun configureXml(xml: String): XmlFile {
         return myFixture.configureByText(XmlFileType.INSTANCE, xml) as XmlFile
+    }
+
+    private fun invokeQuickEdit(file: XmlFile, expression: String) {
+        val offset = file.text.indexOf(expression)
+        assertTrue("Expression not found in XML fixture", offset >= 0)
+        myFixture.editor.caretModel.moveToOffset(offset)
+        assertNotNull(
+            InjectedLanguageManager.getInstance(getProject()).findInjectedElementAt(file, offset)
+        )
+        val handler = QuickEditAction().invokeImpl(getProject(), myFixture.editor, file)
+        try {
+            val fragment = handler.newFile
+            assertSame(PowerFxLanguage, fragment.language)
+            assertSame(PowerFxFileType.INSTANCE, fragment.fileType)
+            assertTrue(fragment.text.contains(expression))
+
+            val document = PsiDocumentManager.getInstance(getProject()).getDocument(fragment)
+            assertNotNull(document)
+            WriteCommandAction.runWriteCommandAction(getProject()) {
+                document!!.setText("Sum(3, 4)")
+            }
+            PsiDocumentManager.getInstance(getProject()).commitDocument(document!!)
+            assertTrue(fragment.text.contains("Sum(3, 4)"))
+        } finally {
+            handler.closeEditorForTest()
+        }
     }
 
     private fun isPowerFx(file: XmlFile, name: String): Boolean {

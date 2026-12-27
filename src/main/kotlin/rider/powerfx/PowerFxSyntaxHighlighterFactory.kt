@@ -19,8 +19,13 @@ class PowerFxSyntaxHighlighterFactory : SyntaxHighlighterFactory() {
         private val KEYWORD = TextAttributesKey.createTextAttributesKey(
             "POWERFX_KEYWORD", DefaultLanguageHighlighterColors.KEYWORD
         )
-        private val FUNCTION = TextAttributesKey.createTextAttributesKey(
+        @JvmField
+        val FUNCTION = TextAttributesKey.createTextAttributesKey(
             "POWERFX_FUNCTION", DefaultLanguageHighlighterColors.FUNCTION_CALL
+        )
+        @JvmField
+        val RECORD_FIELD = TextAttributesKey.createTextAttributesKey(
+            "POWERFX_RECORD_FIELD", DefaultLanguageHighlighterColors.INSTANCE_FIELD
         )
         private val IDENTIFIER = TextAttributesKey.createTextAttributesKey(
             "POWERFX_IDENTIFIER", DefaultLanguageHighlighterColors.IDENTIFIER

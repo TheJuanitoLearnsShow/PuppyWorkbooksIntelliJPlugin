@@ -51,9 +51,11 @@ class PowerFxParser : PsiParser {
                 if (isSymbol(builder, ".") || isSymbol(builder, "!")) {
                     builder.advanceLexer()
                     if (isName(builder)) {
-                        builder.advanceLexer()
                         if (isSymbol(builder, OPEN_PARENTHESIS)) {
+                            markCurrentToken(builder, PowerFxTokenTypes.FUNCTION_NAME)
                             parseDelimitedExpressions(builder, CLOSE_PARENTHESIS)
+                        } else {
+                            builder.advanceLexer()
                         }
                     } else if (!builder.eof()) {
                         builder.error("Expected a name after the reference operator")
@@ -103,9 +105,11 @@ class PowerFxParser : PsiParser {
             }
             if (isName(builder)) {
                 val name = builder.getTokenText().toString()
-                builder.advanceLexer()
                 if (!isBooleanLiteral(name) && isSymbol(builder, OPEN_PARENTHESIS)) {
+                    markCurrentToken(builder, PowerFxTokenTypes.FUNCTION_NAME)
                     parseDelimitedExpressions(builder, CLOSE_PARENTHESIS)
+                } else {
+                    builder.advanceLexer()
                 }
                 return true
             }
@@ -147,7 +151,11 @@ class PowerFxParser : PsiParser {
                     builder.error("Expected a field name in the record")
                     builder.advanceLexer()
                 } else {
-                    builder.advanceLexer()
+                    if (isSymbol(builder, ":")) {
+                        markCurrentToken(builder, PowerFxTokenTypes.RECORD_FIELD_NAME)
+                    } else {
+                        builder.advanceLexer()
+                    }
                 }
                 if (isSymbol(builder, ":")) {
                     builder.advanceLexer()
@@ -198,6 +206,12 @@ class PowerFxParser : PsiParser {
             } else {
                 builder.error("Expected '" + closingSymbol + "'")
             }
+        }
+
+        private fun markCurrentToken(builder: PsiBuilder, elementType: IElementType) {
+            val marker = builder.mark()
+            builder.advanceLexer()
+            marker.done(elementType)
         }
 
         private fun isDisambiguatedIdentifier(builder: PsiBuilder): Boolean {
