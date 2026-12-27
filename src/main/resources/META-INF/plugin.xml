@@ -15,5 +15,7 @@
         <annotator language="PowerFx" implementationClass="rider.powerfx.PowerFxNameAnnotator"/>
         <completion.contributor language="PowerFx" implementationClass="rider.powerfx.PowerFxCompletionContributor"/>
         <multiHostInjector implementation="rider.xml.WorkbookPowerFxInjector"/>
+        <configurationType implementation="rider.run.PuppyWorkbooksConfigurationType"/>
+        <runConfigurationProducer implementation="rider.run.PuppyWorkbooksRunConfigurationProducer"/>
     </extensions>
 </idea-plugin>

@@ -37,6 +37,11 @@ This Fancy IntelliJ Platform Plugin is going to be your implementation of the br
   Download the [latest release](https://github.com/TheJuanitoLearnsShow/PuppyWorkbooksIntelliJPlugin/releases/latest) and install it manually using
   <kbd>Settings/Preferences</kbd> > <kbd>Plugins</kbd> > <kbd>⚙️</kbd> > <kbd>Install plugin from disk...</kbd>
 
+## Run a worksheet or integration
+
+Make sure `PuppyWorkbooks.CLI` is available on `PATH`. Open a `WorkSheet` or `Integration` XML file, then use **Run** from the editor or project view context menu. The plugin creates a run configuration for that file and shows the CLI output in the IDE's Run tool window.
+
+You can also create a **PuppyWorkbooks** run configuration and select the XML file in its settings. Worksheet files are passed as `--WorkbookPaths:0=<absolute-path>` and integration files as `--IntegrationPath=<absolute-path>`; the CLI runs with the selected file's parent directory as its working directory.
 
 ---
 Plugin based on the [IntelliJ Platform Plugin Template][template].
