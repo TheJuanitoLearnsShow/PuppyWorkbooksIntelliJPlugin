@@ -1,21 +1,20 @@
-package com.puppyworkbooks.rider.powerfx;
+package rider.powerfx
 
-import org.junit.Test;
+import org.junit.Assert
+import org.junit.Test
+import rider.powerfx.PowerFxCatalog.all
+import rider.powerfx.PowerFxCatalog.find
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
-
-public class PowerFxCatalogTest {
+class PowerFxCatalogTest {
     @Test
-    public void includesDocumentedFormulaNamesAndParameterLabels() {
-        assertTrue(PowerFxCatalog.all().size() >= 130);
-        assertEquals("number", PowerFxCatalog.find("Abs").parameters());
-        assertEquals("table, condition, formula", PowerFxCatalog.find("LookUp").parameters());
-        assertEquals("jsonText, type", PowerFxCatalog.find("ParseJSON").parameters());
-        assertEquals("dataStructure, format", PowerFxCatalog.find("JSON").parameters());
-        assertEquals("tableOrRecord, oldColumnName, newColumnName, ...", PowerFxCatalog.find("RenameColumns").parameters());
-        assertEquals("message, traceSeverity, customRecord, traceOptions", PowerFxCatalog.find("Trace").parameters());
-        assertNotNull(PowerFxCatalog.find("With"));
+    fun includesDocumentedFormulaNamesAndParameterLabels() {
+        Assert.assertTrue(all().size >= 130)
+        Assert.assertEquals("number", find("Abs")!!.parameters)
+        Assert.assertEquals("table, condition, formula", find("LookUp")!!.parameters)
+        Assert.assertEquals("jsonText, type", find("ParseJSON")!!.parameters)
+        Assert.assertEquals("dataStructure, format", find("JSON")!!.parameters)
+        Assert.assertEquals("tableOrRecord, oldColumnName, newColumnName, ...", find("RenameColumns")!!.parameters)
+        Assert.assertEquals("message, traceSeverity, customRecord, traceOptions", find("Trace")!!.parameters)
+        Assert.assertNotNull(find("With"))
     }
 }

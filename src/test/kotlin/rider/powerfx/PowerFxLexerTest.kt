@@ -1,43 +1,52 @@
-package com.puppyworkbooks.rider.powerfx;
+package rider.powerfx
 
-import com.intellij.lexer.Lexer;
-import com.intellij.openapi.fileTypes.SyntaxHighlighter;
-import com.intellij.psi.TokenType;
-import com.intellij.psi.tree.IElementType;
-import org.junit.Test;
+import com.intellij.lexer.Lexer
+import com.intellij.psi.TokenType
+import com.intellij.psi.tree.IElementType
+import org.junit.Assert
+import org.junit.Test
+import rider.powerfx.PowerFxLexer
+import rider.powerfx.PowerFxSyntaxHighlighterFactory
+import rider.powerfx.PowerFxTokenTypes
 
-import java.util.ArrayList;
-import java.util.List;
-
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
-
-public class PowerFxLexerTest {
+class PowerFxLexerTest {
     @Test
-    public void recognizesCallsStringsCommentsAndOperators() {
-        Lexer lexer = new PowerFxLexer();
-        lexer.start("If(Amount > 0 And Flag, Text(Amount), \"none\") // note\n'Entity Name'.Name");
-        List<IElementType> types = new ArrayList<>();
+    fun recognizesCallsStringsCommentsAndOperators() {
+        val lexer: Lexer = PowerFxLexer()
+        lexer.start("If(Amount > 0 And Flag, Text(Amount), \"none\") // note\n'Entity Name'.Name")
+        val types: MutableList<IElementType?> = ArrayList<IElementType?>()
         while (lexer.getTokenType() != null) {
-            types.add(lexer.getTokenType());
-            lexer.advance();
+            types.add(lexer.getTokenType())
+            lexer.advance()
         }
 
-        assertTrue(types.contains(PowerFxTokenTypes.KEYWORD));
-        assertTrue(types.contains(PowerFxTokenTypes.FUNCTION));
-        assertTrue(types.contains(PowerFxTokenTypes.QUOTED_IDENTIFIER));
-        assertTrue(types.contains(PowerFxTokenTypes.STRING));
-        assertTrue(types.contains(PowerFxTokenTypes.OPERATOR));
-        assertTrue(types.contains(PowerFxTokenTypes.LINE_COMMENT));
-        assertTrue(types.contains(TokenType.WHITE_SPACE));
+        Assert.assertTrue(types.contains(PowerFxTokenTypes.KEYWORD))
+        Assert.assertTrue(types.contains(PowerFxTokenTypes.FUNCTION))
+        Assert.assertTrue(types.contains(PowerFxTokenTypes.QUOTED_IDENTIFIER))
+        Assert.assertTrue(types.contains(PowerFxTokenTypes.STRING))
+        Assert.assertTrue(types.contains(PowerFxTokenTypes.OPERATOR))
+        Assert.assertTrue(types.contains(PowerFxTokenTypes.LINE_COMMENT))
+        Assert.assertTrue(types.contains(TokenType.WHITE_SPACE))
     }
 
     @Test
-    public void providesDistinctHighlightsForPowerFxTokens() {
-        SyntaxHighlighter highlighter = new PowerFxSyntaxHighlighterFactory().getSyntaxHighlighter(null, null);
-        assertEquals("POWERFX_FUNCTION", highlighter.getTokenHighlights(PowerFxTokenTypes.FUNCTION)[0].getExternalName());
-        assertEquals("POWERFX_STRING", highlighter.getTokenHighlights(PowerFxTokenTypes.STRING)[0].getExternalName());
-        assertEquals("POWERFX_STRING", highlighter.getTokenHighlights(PowerFxTokenTypes.UNTERMINATED_STRING)[0].getExternalName());
-        assertEquals("POWERFX_OPERATOR", highlighter.getTokenHighlights(PowerFxTokenTypes.OPERATOR)[0].getExternalName());
+    fun providesDistinctHighlightsForPowerFxTokens() {
+        val highlighter = PowerFxSyntaxHighlighterFactory().getSyntaxHighlighter(null, null)
+        Assert.assertEquals(
+            "POWERFX_FUNCTION",
+            highlighter.getTokenHighlights(PowerFxTokenTypes.FUNCTION)[0].getExternalName()
+        )
+        Assert.assertEquals(
+            "POWERFX_STRING",
+            highlighter.getTokenHighlights(PowerFxTokenTypes.STRING)[0].getExternalName()
+        )
+        Assert.assertEquals(
+            "POWERFX_STRING",
+            highlighter.getTokenHighlights(PowerFxTokenTypes.UNTERMINATED_STRING)[0].getExternalName()
+        )
+        Assert.assertEquals(
+            "POWERFX_OPERATOR",
+            highlighter.getTokenHighlights(PowerFxTokenTypes.OPERATOR)[0].getExternalName()
+        )
     }
 }

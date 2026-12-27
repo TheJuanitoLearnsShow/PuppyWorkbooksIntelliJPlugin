@@ -1,35 +1,27 @@
-package com.puppyworkbooks.rider.powerfx;
+package rider.powerfx
 
-import com.intellij.openapi.fileTypes.LanguageFileType;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import com.intellij.openapi.fileTypes.LanguageFileType
+import javax.swing.Icon
 
-import javax.swing.Icon;
-
-public final class PowerFxFileType extends LanguageFileType {
-    public static final PowerFxFileType INSTANCE = new PowerFxFileType();
-
-    private PowerFxFileType() {
-        super(PowerFxLanguage.INSTANCE);
+class PowerFxFileType private constructor() : LanguageFileType(PowerFxLanguage.INSTANCE) {
+    override fun getName(): String {
+        return "Power Fx"
     }
 
-    @Override
-    public @NotNull String getName() {
-        return "Power Fx";
+    override fun getDescription(): String {
+        return "Power Fx expression"
     }
 
-    @Override
-    public @NotNull String getDescription() {
-        return "Power Fx expression";
+    override fun getDefaultExtension(): String {
+        return "powerfx"
     }
 
-    @Override
-    public @NotNull String getDefaultExtension() {
-        return "powerfx";
+    override fun getIcon(): Icon? {
+        return null
     }
 
-    @Override
-    public @Nullable Icon getIcon() {
-        return null;
+    companion object {
+        @JvmField
+        val INSTANCE: PowerFxFileType = PowerFxFileType()
     }
 }

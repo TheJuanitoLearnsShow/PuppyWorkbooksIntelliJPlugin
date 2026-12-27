@@ -1,45 +1,46 @@
-package com.puppyworkbooks.rider.xml;
+package rider.xml
 
-import com.intellij.lang.injection.MultiHostInjector;
-import com.intellij.lang.injection.MultiHostRegistrar;
-import com.intellij.openapi.util.TextRange;
-import com.intellij.psi.ElementManipulators;
-import com.intellij.psi.PsiElement;
-import com.intellij.psi.PsiLanguageInjectionHost;
-import com.intellij.psi.xml.XmlTag;
-import com.intellij.psi.xml.XmlText;
-import com.puppyworkbooks.rider.powerfx.PowerFxLanguage;
-import com.puppyworkbooks.rider.powerfx.PowerFxLexer;
-import org.jetbrains.annotations.NotNull;
+import com.intellij.lang.injection.MultiHostInjector
+import com.intellij.lang.injection.MultiHostRegistrar
+import com.intellij.openapi.util.TextRange
+import com.intellij.psi.ElementManipulators
+import com.intellij.psi.PsiElement
+import com.intellij.psi.PsiLanguageInjectionHost
+import com.intellij.psi.xml.XmlTag
+import com.intellij.psi.xml.XmlText
+import rider.powerfx.PowerFxLanguage
+import rider.powerfx.PowerFxLexer
+import java.util.List
 
-import java.util.List;
-
-public final class WorkbookPowerFxInjector implements MultiHostInjector {
-    @Override
-    public void getLanguagesToInject(@NotNull MultiHostRegistrar registrar, @NotNull PsiElement context) {
-        if (!(context instanceof XmlText text)) {
-            return;
+class WorkbookPowerFxInjector : MultiHostInjector {
+    override fun getLanguagesToInject(registrar: MultiHostRegistrar, context: PsiElement) {
+        if (context !is XmlText) {
+            return
         }
-        XmlTag tag = text.getParent() instanceof XmlTag parent ? parent : null;
+        val tag: XmlTag? = (if (context.parent is XmlTag) context.parent else null) as XmlTag?
         if (!WorkbookXmlSupport.isPowerFxContentTag(tag)) {
-            return;
+            return
         }
-        TextRange range = ElementManipulators.getValueTextRange(text);
-        String content = text.getText();
-        boolean cdata = content.startsWith("<![CDATA[") && content.endsWith("]]>") && content.length() >= 12;
+        var range = ElementManipulators.getValueTextRange(context)
+        val content = context.text
+        val cdata = content.startsWith("<![CDATA[") && content.endsWith("]]>") && content.length >= 12
         if (cdata) {
-            range = new TextRange(9, content.length() - 3);
+            range = TextRange(9, content.length - 3)
         }
         if (range.isEmpty()) {
-            return;
+            return
         }
-        registrar.startInjecting(PowerFxLanguage.INSTANCE)
-                .addPlace(cdata ? null : PowerFxLexer.XML_TEXT_PREFIX, null, (PsiLanguageInjectionHost) text, range)
-                .doneInjecting();
+        registrar.startInjecting(PowerFxLanguage)
+            .addPlace(
+                if (cdata) null else PowerFxLexer.XML_TEXT_PREFIX,
+                null,
+                context as PsiLanguageInjectionHost,
+                range
+            )
+            .doneInjecting()
     }
 
-    @Override
-    public @NotNull List<? extends Class<? extends PsiElement>> elementsToInjectIn() {
-        return List.of(XmlText.class);
+    override fun elementsToInjectIn(): MutableList<out Class<out PsiElement?>?> {
+        return List.of<Class<XmlText?>?>(XmlText::class.java as Class<XmlText?>?)
     }
 }

@@ -1,16 +1,10 @@
-package com.puppyworkbooks.rider.powerfx;
+package rider.powerfx
 
-import com.intellij.extapi.psi.PsiFileBase;
-import com.intellij.psi.FileViewProvider;
-import org.jetbrains.annotations.NotNull;
+import com.intellij.extapi.psi.PsiFileBase
+import com.intellij.psi.FileViewProvider
 
-public final class PowerFxFile extends PsiFileBase {
-    protected PowerFxFile(@NotNull FileViewProvider viewProvider) {
-        super(viewProvider, PowerFxLanguage.INSTANCE);
-    }
-
-    @Override
-    public @NotNull PowerFxFileType getFileType() {
-        return PowerFxFileType.INSTANCE;
+class PowerFxFile(viewProvider: FileViewProvider) : PsiFileBase(viewProvider, PowerFxLanguage.INSTANCE) {
+    override fun getFileType(): PowerFxFileType {
+        return PowerFxFileType.INSTANCE
     }
 }

@@ -1,55 +1,49 @@
-package com.puppyworkbooks.rider.powerfx;
+package rider.powerfx
 
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
-import java.util.List;
-import java.util.Locale;
+import java.io.BufferedReader
+import java.io.IOException
+import java.io.InputStreamReader
+import java.nio.charset.StandardCharsets
 
-public final class PowerFxCatalog {
-    private static final List<PowerFxFunction> FUNCTIONS = loadFunctions();
+object PowerFxCatalog {
+    private val FUNCTIONS: MutableList<PowerFxFunction?> = loadFunctions()
 
-    private PowerFxCatalog() {
+    @JvmStatic
+    fun all(): MutableList<PowerFxFunction?> {
+        return FUNCTIONS
     }
 
-    public static List<PowerFxFunction> all() {
-        return FUNCTIONS;
-    }
-
-    public static PowerFxFunction find(String name) {
+    @JvmStatic
+    fun find(name: String?): PowerFxFunction? {
         if (name == null) {
-            return null;
+            return null
         }
-        String normalized = name.toLowerCase(Locale.ROOT);
+        val normalized = name.lowercase()
         return FUNCTIONS.stream()
-                .filter(function -> function.name().toLowerCase(Locale.ROOT).equals(normalized))
-                .findFirst()
-                .orElse(null);
+            .filter { function: PowerFxFunction? -> function!!.name.lowercase() == normalized }
+            .findFirst()
+            .orElse(null)
     }
 
-    private static List<PowerFxFunction> loadFunctions() {
-        InputStream resource = PowerFxCatalog.class.getResourceAsStream("/powerfx/functions.tsv");
-        if (resource == null) {
-            throw new IllegalStateException("Power Fx function catalog is missing");
-        }
+    private fun loadFunctions(): MutableList<PowerFxFunction?> {
+        val resource = PowerFxCatalog::class.java.getResourceAsStream("/powerfx/functions.tsv")
+        checkNotNull(resource) { "Power Fx function catalog is missing" }
 
-        try (BufferedReader reader = new BufferedReader(new InputStreamReader(resource, StandardCharsets.UTF_8))) {
-            return reader.lines()
-                    .filter(line -> !line.isBlank() && !line.startsWith("#"))
-                    .map(PowerFxCatalog::parseFunction)
-                    .toList();
-        } catch (IOException exception) {
-            throw new IllegalStateException("Could not read the Power Fx function catalog", exception);
+        try {
+            BufferedReader(InputStreamReader(resource, StandardCharsets.UTF_8)).use { reader ->
+                return reader.lines()
+                    .filter { line: String? -> !line!!.isBlank() && !line.startsWith("#") }
+                    .map<PowerFxFunction?> { obj: String? -> PowerFxCatalog.parseFunction() }
+                    .toList()
+            }
+        } catch (exception: IOException) {
+            throw IllegalStateException("Could not read the Power Fx function catalog", exception)
         }
     }
 
-    private static PowerFxFunction parseFunction(String line) {
-        String[] parts = line.split("\\|", 3);
-        if (parts.length != 3 || parts[0].isBlank()) {
-            throw new IllegalStateException("Invalid Power Fx function catalog row: " + line);
-        }
-        return new PowerFxFunction(parts[0], parts[1], parts[2]);
+    private fun parseFunction(line: String): PowerFxFunction {
+        val parts: Array<String?> = line.split("\\|".toRegex(), limit = 3).toTypedArray()
+        check(!(parts.size != 3 || parts[0]!!.isBlank())) { "Invalid Power Fx function catalog row: " + line }
+        return PowerFxFunction(parts[0], parts[1], parts[2])
     }
 }

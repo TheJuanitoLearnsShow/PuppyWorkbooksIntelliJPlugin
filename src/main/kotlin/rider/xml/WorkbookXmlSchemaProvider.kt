@@ -1,38 +1,31 @@
-package com.puppyworkbooks.rider.xml;
+package rider.xml
 
-import com.intellij.openapi.module.Module;
-import com.intellij.openapi.vfs.VfsUtil;
-import com.intellij.openapi.vfs.VirtualFile;
-import com.intellij.psi.PsiFile;
-import com.intellij.psi.PsiManager;
-import com.intellij.psi.xml.XmlFile;
-import com.intellij.xml.XmlSchemaProvider;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import com.intellij.openapi.module.Module
+import com.intellij.openapi.vfs.VfsUtil
+import com.intellij.psi.PsiFile
+import com.intellij.psi.PsiManager
+import com.intellij.psi.xml.XmlFile
+import com.intellij.xml.XmlSchemaProvider
 
-import java.net.URL;
-
-public final class WorkbookXmlSchemaProvider extends XmlSchemaProvider {
-    @Override
-    public boolean isAvailable(@NotNull XmlFile file) {
-        return WorkbookXmlSupport.hasWorkbookRoot(file);
+class WorkbookXmlSchemaProvider : XmlSchemaProvider() {
+    override fun isAvailable(file: XmlFile): Boolean {
+        return WorkbookXmlSupport.hasWorkbookRoot(file)
     }
 
-    @Override
-    public @Nullable XmlFile getSchema(@NotNull String url, @Nullable Module module, @NotNull PsiFile baseFile) {
-        if (!(baseFile instanceof XmlFile file) || !isAvailable(file) || !url.isEmpty()) {
-            return null;
+    override fun getSchema(url: String, module: Module?, baseFile: PsiFile): XmlFile? {
+        if ((baseFile !is XmlFile) || !isAvailable(baseFile) || !url.isEmpty()) {
+            return null
         }
-        String resourcePath = WorkbookXmlSupport.schemaForRoot(file.getRootTag().getLocalName());
-        URL resource = getClass().getResource(resourcePath);
+        val resourcePath = WorkbookXmlSupport.schemaForRoot(baseFile.getRootTag()!!.getLocalName())
+        val resource = javaClass.getResource(resourcePath)
         if (resource == null) {
-            return null;
+            return null
         }
-        VirtualFile schemaVirtualFile = VfsUtil.findFileByURL(resource);
+        val schemaVirtualFile = VfsUtil.findFileByURL(resource)
         if (schemaVirtualFile == null) {
-            return null;
+            return null
         }
-        PsiFile schemaPsiFile = PsiManager.getInstance(file.getProject()).findFile(schemaVirtualFile);
-        return schemaPsiFile instanceof XmlFile xmlSchema ? xmlSchema : null;
+        val schemaPsiFile = PsiManager.getInstance(baseFile.getProject()).findFile(schemaVirtualFile)
+        return if (schemaPsiFile is XmlFile) schemaPsiFile else null
     }
 }

@@ -1,11 +1,9 @@
-package com.puppyworkbooks.rider.powerfx;
+package rider.powerfx
 
-import com.intellij.lang.Language;
+import com.intellij.lang.Language
+import rider.powerfx.PowerFxLanguage
 
-public final class PowerFxLanguage extends Language {
-    public static final PowerFxLanguage INSTANCE = new PowerFxLanguage();
-
-    private PowerFxLanguage() {
-        super("PowerFx");
-    }
+object PowerFxLanguage : Language() {
+    @JvmField
+    val INSTANCE: PowerFxLanguage = PowerFxLanguage()
 }

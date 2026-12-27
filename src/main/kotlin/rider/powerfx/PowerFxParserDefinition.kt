@@ -1,63 +1,57 @@
-package com.puppyworkbooks.rider.powerfx;
+package rider.powerfx
 
-import com.intellij.extapi.psi.ASTWrapperPsiElement;
-import com.intellij.lang.ASTNode;
-import com.intellij.lang.ParserDefinition;
-import com.intellij.lang.PsiParser;
-import com.intellij.openapi.project.Project;
-import com.intellij.psi.FileViewProvider;
-import com.intellij.psi.PsiElement;
-import com.intellij.psi.PsiFile;
-import com.intellij.psi.TokenType;
-import com.intellij.psi.tree.IFileElementType;
-import com.intellij.psi.tree.TokenSet;
-import org.jetbrains.annotations.NotNull;
+import com.intellij.extapi.psi.ASTWrapperPsiElement
+import com.intellij.lang.ASTNode
+import com.intellij.lang.ParserDefinition
+import com.intellij.lang.PsiParser
+import com.intellij.lexer.Lexer
+import com.intellij.openapi.project.Project
+import com.intellij.psi.FileViewProvider
+import com.intellij.psi.PsiElement
+import com.intellij.psi.PsiFile
+import com.intellij.psi.TokenType
+import com.intellij.psi.tree.IFileElementType
+import com.intellij.psi.tree.TokenSet
 
-public final class PowerFxParserDefinition implements ParserDefinition {
-    private static final IFileElementType FILE = new IFileElementType(PowerFxLanguage.INSTANCE);
-    private static final TokenSet COMMENTS = TokenSet.create(
+class PowerFxParserDefinition : ParserDefinition {
+    override fun createLexer(project: Project?): Lexer {
+        return PowerFxLexer()
+    }
+
+    override fun createParser(project: Project?): PsiParser {
+        return PowerFxParser()
+    }
+
+    override fun getFileNodeType(): IFileElementType {
+        return FILE
+    }
+
+    override fun getWhitespaceTokens(): TokenSet {
+        return TokenSet.create(TokenType.WHITE_SPACE)
+    }
+
+    override fun getCommentTokens(): TokenSet {
+        return COMMENTS
+    }
+
+    override fun getStringLiteralElements(): TokenSet {
+        return STRINGS
+    }
+
+    override fun createElement(node: ASTNode): PsiElement {
+        return ASTWrapperPsiElement(node)
+    }
+
+    override fun createFile(viewProvider: FileViewProvider): PsiFile {
+        return PowerFxFile(viewProvider)
+    }
+
+    companion object {
+        private val FILE = IFileElementType(PowerFxLanguage.INSTANCE)
+        private val COMMENTS = TokenSet.create(
             PowerFxTokenTypes.LINE_COMMENT,
             PowerFxTokenTypes.BLOCK_COMMENT
-    );
-    private static final TokenSet STRINGS = TokenSet.create(PowerFxTokenTypes.STRING, PowerFxTokenTypes.UNTERMINATED_STRING);
-
-    @Override
-    public @NotNull com.intellij.lexer.Lexer createLexer(Project project) {
-        return new PowerFxLexer();
-    }
-
-    @Override
-    public @NotNull PsiParser createParser(Project project) {
-        return new PowerFxParser();
-    }
-
-    @Override
-    public @NotNull IFileElementType getFileNodeType() {
-        return FILE;
-    }
-
-    @Override
-    public @NotNull TokenSet getWhitespaceTokens() {
-        return TokenSet.create(TokenType.WHITE_SPACE);
-    }
-
-    @Override
-    public @NotNull TokenSet getCommentTokens() {
-        return COMMENTS;
-    }
-
-    @Override
-    public @NotNull TokenSet getStringLiteralElements() {
-        return STRINGS;
-    }
-
-    @Override
-    public @NotNull PsiElement createElement(ASTNode node) {
-        return new ASTWrapperPsiElement(node);
-    }
-
-    @Override
-    public @NotNull PsiFile createFile(@NotNull FileViewProvider viewProvider) {
-        return new PowerFxFile(viewProvider);
+        )
+        private val STRINGS = TokenSet.create(PowerFxTokenTypes.STRING, PowerFxTokenTypes.UNTERMINATED_STRING)
     }
 }

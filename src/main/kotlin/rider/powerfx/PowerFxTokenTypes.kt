@@ -1,21 +1,27 @@
-package com.puppyworkbooks.rider.powerfx;
+package rider.powerfx
 
-import com.intellij.psi.tree.IElementType;
+import com.intellij.psi.tree.IElementType
 
-public final class PowerFxTokenTypes {
-    public static final IElementType IDENTIFIER = new IElementType("POWERFX_IDENTIFIER", PowerFxLanguage.INSTANCE);
-    public static final IElementType QUOTED_IDENTIFIER = new IElementType("POWERFX_QUOTED_IDENTIFIER", PowerFxLanguage.INSTANCE);
-    public static final IElementType UNTERMINATED_IDENTIFIER = new IElementType("POWERFX_UNTERMINATED_IDENTIFIER", PowerFxLanguage.INSTANCE);
-    public static final IElementType FUNCTION = new IElementType("POWERFX_FUNCTION", PowerFxLanguage.INSTANCE);
-    public static final IElementType KEYWORD = new IElementType("POWERFX_KEYWORD", PowerFxLanguage.INSTANCE);
-    public static final IElementType NUMBER = new IElementType("POWERFX_NUMBER", PowerFxLanguage.INSTANCE);
-    public static final IElementType STRING = new IElementType("POWERFX_STRING", PowerFxLanguage.INSTANCE);
-    public static final IElementType UNTERMINATED_STRING = new IElementType("POWERFX_UNTERMINATED_STRING", PowerFxLanguage.INSTANCE);
-    public static final IElementType LINE_COMMENT = new IElementType("POWERFX_LINE_COMMENT", PowerFxLanguage.INSTANCE);
-    public static final IElementType BLOCK_COMMENT = new IElementType("POWERFX_BLOCK_COMMENT", PowerFxLanguage.INSTANCE);
-    public static final IElementType OPERATOR = new IElementType("POWERFX_OPERATOR", PowerFxLanguage.INSTANCE);
-    public static final IElementType PUNCTUATION = new IElementType("POWERFX_PUNCTUATION", PowerFxLanguage.INSTANCE);
-
-    private PowerFxTokenTypes() {
-    }
+object PowerFxTokenTypes {
+    @JvmField
+    val IDENTIFIER: IElementType = IElementType("POWERFX_IDENTIFIER", PowerFxLanguage.INSTANCE)
+    @JvmField
+    val QUOTED_IDENTIFIER: IElementType = IElementType("POWERFX_QUOTED_IDENTIFIER", PowerFxLanguage.INSTANCE)
+    val UNTERMINATED_IDENTIFIER: IElementType =
+        IElementType("POWERFX_UNTERMINATED_IDENTIFIER", PowerFxLanguage.INSTANCE)
+    @JvmField
+    val FUNCTION: IElementType = IElementType("POWERFX_FUNCTION", PowerFxLanguage.INSTANCE)
+    @JvmField
+    val KEYWORD: IElementType = IElementType("POWERFX_KEYWORD", PowerFxLanguage.INSTANCE)
+    val NUMBER: IElementType = IElementType("POWERFX_NUMBER", PowerFxLanguage.INSTANCE)
+    @JvmField
+    val STRING: IElementType = IElementType("POWERFX_STRING", PowerFxLanguage.INSTANCE)
+    @JvmField
+    val UNTERMINATED_STRING: IElementType = IElementType("POWERFX_UNTERMINATED_STRING", PowerFxLanguage.INSTANCE)
+    @JvmField
+    val LINE_COMMENT: IElementType = IElementType("POWERFX_LINE_COMMENT", PowerFxLanguage.INSTANCE)
+    val BLOCK_COMMENT: IElementType = IElementType("POWERFX_BLOCK_COMMENT", PowerFxLanguage.INSTANCE)
+    @JvmField
+    val OPERATOR: IElementType = IElementType("POWERFX_OPERATOR", PowerFxLanguage.INSTANCE)
+    val PUNCTUATION: IElementType = IElementType("POWERFX_PUNCTUATION", PowerFxLanguage.INSTANCE)
 }

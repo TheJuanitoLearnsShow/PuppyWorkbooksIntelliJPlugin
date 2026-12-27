@@ -1,7 +1,8 @@
-package com.puppyworkbooks.rider.powerfx;
+package rider.powerfx
 
-public record PowerFxFunction(String name, String parameters, String description) {
-    public String signature() {
-        return name + "(" + parameters + ")";
+@JvmRecord
+data class PowerFxFunction(val name: String?, @JvmField val parameters: String?, val description: String?) {
+    fun signature(): String {
+        return name + "(" + parameters + ")"
     }
 }

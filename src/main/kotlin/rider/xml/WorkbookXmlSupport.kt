@@ -1,61 +1,62 @@
-package com.puppyworkbooks.rider.xml;
+package rider.xml
 
-import com.intellij.psi.PsiElement;
-import com.intellij.psi.PsiFile;
-import com.intellij.psi.xml.XmlFile;
-import com.intellij.psi.xml.XmlTag;
+import com.intellij.psi.PsiFile
+import com.intellij.psi.xml.XmlFile
+import com.intellij.psi.xml.XmlTag
 
-public final class WorkbookXmlSupport {
-    private WorkbookXmlSupport() {
+object WorkbookXmlSupport {
+    @JvmStatic
+    fun schemaForRoot(rootName: String?): String? {
+        if ("Integration" == rootName) {
+            return "/Schemas/Integration.xsd"
+        }
+        if ("WorkSheet" == rootName) {
+            return "/Schemas/WorkSheet.xsd"
+        }
+        return null
     }
 
-    public static String schemaForRoot(String rootName) {
-        if ("Integration".equals(rootName)) {
-            return "/Schemas/Integration.xsd";
-        }
-        if ("WorkSheet".equals(rootName)) {
-            return "/Schemas/WorkSheet.xsd";
-        }
-        return null;
-    }
-
-    public static boolean isPowerFxContentTag(XmlTag tag) {
+    @JvmStatic
+    fun isPowerFxContentTag(tag: XmlTag?): Boolean {
         if (tag == null || !hasWorkbookRoot(tag.getContainingFile())) {
-            return false;
+            return false
         }
-        String localName = tag.getLocalName();
-        if ("Formula".equals(localName)) {
-            return hasWorksheetAncestor(tag);
+        val localName = tag.getLocalName()
+        if ("Formula" == localName) {
+            return hasWorksheetAncestor(tag)
         }
-        if (!"Value".equals(localName)) {
-            return false;
+        if ("Value" != localName) {
+            return false
         }
 
-        PsiElement parent = tag.getParent();
-        if (!(parent instanceof XmlTag variable) || !"Variable".equals(variable.getLocalName())) {
-            return false;
+        val parent = tag.getParent()
+        if (parent !is XmlTag || "Variable" != parent.getLocalName()) {
+            return false
         }
-        return hasWorksheetAncestor(variable);
+        return hasWorksheetAncestor(parent)
     }
 
-    public static boolean hasWorkbookRoot(PsiFile file) {
-        if (!(file instanceof XmlFile xmlFile) || xmlFile.getRootTag() == null) {
-            return false;
+    @JvmStatic
+    fun hasWorkbookRoot(file: PsiFile?): Boolean {
+        if (file !is XmlFile || file.getRootTag() == null) {
+            return false
         }
-        return schemaForRoot(xmlFile.getRootTag().getLocalName()) != null;
+        return schemaForRoot(file.getRootTag()!!.getLocalName()) != null
     }
 
-    private static boolean hasWorksheetAncestor(XmlTag tag) {
-        for (XmlTag current = tag; current != null; current = parentTag(current)) {
-            if ("WorkSheet".equals(current.getLocalName()) || "Worksheet".equals(current.getLocalName())) {
-                return true;
+    private fun hasWorksheetAncestor(tag: XmlTag): Boolean {
+        var current: XmlTag? = tag
+        while (current != null) {
+            if ("WorkSheet" == current.getLocalName() || "Worksheet" == current.getLocalName()) {
+                return true
             }
+            current = parentTag(current)
         }
-        return false;
+        return false
     }
 
-    private static XmlTag parentTag(XmlTag tag) {
-        PsiElement parent = tag.getParent();
-        return parent instanceof XmlTag parentTag ? parentTag : null;
+    private fun parentTag(tag: XmlTag): XmlTag? {
+        val parent = tag.getParent()
+        return if (parent is XmlTag) parent else null
     }
 }

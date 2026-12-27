@@ -1,310 +1,299 @@
-package com.puppyworkbooks.rider.powerfx;
+package rider.powerfx
 
-import com.intellij.lexer.LexerBase;
-import com.intellij.psi.TokenType;
-import com.intellij.psi.tree.IElementType;
-import org.jetbrains.annotations.Nullable;
+import com.intellij.lexer.LexerBase
+import com.intellij.psi.TokenType
+import com.intellij.psi.tree.IElementType
+import kotlin.math.min
 
-import static com.puppyworkbooks.rider.powerfx.PowerFxTokenTypes.BLOCK_COMMENT;
-import static com.puppyworkbooks.rider.powerfx.PowerFxTokenTypes.FUNCTION;
-import static com.puppyworkbooks.rider.powerfx.PowerFxTokenTypes.IDENTIFIER;
-import static com.puppyworkbooks.rider.powerfx.PowerFxTokenTypes.KEYWORD;
-import static com.puppyworkbooks.rider.powerfx.PowerFxTokenTypes.LINE_COMMENT;
-import static com.puppyworkbooks.rider.powerfx.PowerFxTokenTypes.NUMBER;
-import static com.puppyworkbooks.rider.powerfx.PowerFxTokenTypes.OPERATOR;
-import static com.puppyworkbooks.rider.powerfx.PowerFxTokenTypes.PUNCTUATION;
-import static com.puppyworkbooks.rider.powerfx.PowerFxTokenTypes.STRING;
+class PowerFxLexer : LexerBase() {
+    private var buffer: CharSequence = ""
+    private var sourceBuffer: CharSequence = ""
+    private var sourceEndOffset = 0
+    private var sourceOffsets = IntArray(0)
+    private var endOffset = 0
+    private var tokenStart = 0
+    private var tokenEnd = 0
+    private var tokenType: IElementType? = null
 
-public final class PowerFxLexer extends LexerBase {
-    public static final String XML_TEXT_PREFIX = "/* PowerFx XML text */";
-    private static final String[] KEYWORDS = {
-            "As", "false", "in", "exactin", "Not", "Or", "Self", "Parent", "ThisItem", "ThisRecord", "true", "And"
-    };
-
-    private CharSequence buffer = "";
-    private CharSequence sourceBuffer = "";
-    private int sourceEndOffset;
-    private int[] sourceOffsets = new int[0];
-    private int endOffset;
-    private int tokenStart;
-    private int tokenEnd;
-    private IElementType tokenType;
-
-    @Override
-    public void start(CharSequence buffer, int startOffset, int endOffset, int initialState) {
-        sourceBuffer = buffer;
-        sourceEndOffset = endOffset;
-        boolean decodeXml = buffer.length() >= XML_TEXT_PREFIX.length()
-                && buffer.subSequence(0, XML_TEXT_PREFIX.length()).toString().equals(XML_TEXT_PREFIX);
-        StringBuilder decoded = new StringBuilder();
-        int[] offsets = new int[endOffset - startOffset + 1];
-        int sourceOffset = startOffset;
-        offsets[0] = sourceOffset;
+    override fun start(buffer: CharSequence, startOffset: Int, endOffset: Int, initialState: Int) {
+        sourceBuffer = buffer
+        sourceEndOffset = endOffset
+        val decodeXml = buffer.length >= XML_TEXT_PREFIX.length
+                && buffer.subSequence(0, XML_TEXT_PREFIX.length).toString() == XML_TEXT_PREFIX
+        val decoded = StringBuilder()
+        val offsets = IntArray(endOffset - startOffset + 1)
+        var sourceOffset = startOffset
+        offsets[0] = sourceOffset
         while (sourceOffset < endOffset) {
-            int entityEnd = decodeXml ? entityEnd(buffer, sourceOffset, endOffset) : -1;
-            int entity = entityEnd < 0 ? -1 : entityValue(buffer.subSequence(sourceOffset, entityEnd).toString());
+            val entityEnd = if (decodeXml) entityEnd(buffer, sourceOffset, endOffset) else -1
+            val entity = if (entityEnd < 0) -1 else entityValue(buffer.subSequence(sourceOffset, entityEnd).toString())
             if (entity >= 0) {
-                decoded.append((char) entity);
-                sourceOffset = entityEnd;
+                decoded.append(entity.toChar())
+                sourceOffset = entityEnd
             } else {
-                decoded.append(buffer.charAt(sourceOffset++));
+                decoded.append(buffer.get(sourceOffset++))
             }
-            offsets[decoded.length()] = sourceOffset;
+            offsets[decoded.length] = sourceOffset
         }
-        this.buffer = decoded;
-        sourceOffsets = offsets;
-        this.endOffset = decoded.length();
-        tokenStart = 0;
-        locateToken();
+        this.buffer = decoded
+        sourceOffsets = offsets
+        this.endOffset = decoded.length
+        tokenStart = 0
+        locateToken()
     }
 
-    @Override
-    public int getState() {
-        return 0;
+    override fun getState(): Int {
+        return 0
     }
 
-    @Override
-    public int getTokenStart() {
-        return sourceOffsets[tokenStart];
+    override fun getTokenStart(): Int {
+        return sourceOffsets[tokenStart]
     }
 
-    @Override
-    public int getTokenEnd() {
-        return sourceOffsets[tokenEnd];
+    override fun getTokenEnd(): Int {
+        return sourceOffsets[tokenEnd]
     }
 
-    @Override
-    public @Nullable IElementType getTokenType() {
-        return tokenType;
+    override fun getTokenType(): IElementType? {
+        return tokenType
     }
 
-    @Override
-    public void advance() {
-        tokenStart = tokenEnd;
-        locateToken();
+    override fun advance() {
+        tokenStart = tokenEnd
+        locateToken()
     }
 
-    @Override
-    public CharSequence getBufferSequence() {
-        return sourceBuffer;
+    override fun getBufferSequence(): CharSequence {
+        return sourceBuffer
     }
 
-    @Override
-    public int getBufferEnd() {
-        return sourceEndOffset;
+    override fun getBufferEnd(): Int {
+        return sourceEndOffset
     }
 
-    static String decodeEntities(String text) {
-        StringBuilder decoded = new StringBuilder();
-        for (int offset = 0; offset < text.length();) {
-            int end = entityEnd(text, offset, text.length());
-            int value = end < 0 ? -1 : entityValue(text.substring(offset, end));
-            if (value >= 0) {
-                decoded.append((char) value);
-                offset = end;
-            } else {
-                decoded.append(text.charAt(offset++));
-            }
-        }
-        return decoded.toString();
-    }
-
-    private static int entityEnd(CharSequence text, int start, int end) {
-        if (text.charAt(start) != '&') return -1;
-        for (int i = start + 1; i < end && i - start <= 12; i++) {
-            if (text.charAt(i) == ';') return i + 1;
-            if (!Character.isLetterOrDigit(text.charAt(i)) && text.charAt(i) != '#') return -1;
-        }
-        return -1;
-    }
-
-    private static int entityValue(String entity) {
-        switch (entity) {
-            case "&lt;": return '<';
-            case "&gt;": return '>';
-            case "&amp;": return '&';
-            case "&quot;": return '"';
-            case "&apos;": return '\'';
-            default:
-                if (!entity.startsWith("&#")) return -1;
-                try {
-                    boolean hex = entity.startsWith("&#x") || entity.startsWith("&#X");
-                    int value = Integer.parseInt(entity.substring(hex ? 3 : 2, entity.length() - 1), hex ? 16 : 10);
-                    return value > 0 && value <= Character.MAX_VALUE && !Character.isSurrogate((char) value) ? value : -1;
-                } catch (NumberFormatException ignored) {
-                    return -1;
-                }
-        }
-    }
-
-    private void locateToken() {
+    private fun locateToken() {
         if (tokenStart >= endOffset) {
-            tokenType = null;
-            tokenEnd = endOffset;
-            return;
+            tokenType = null
+            tokenEnd = endOffset
+            return
         }
 
-        char current = buffer.charAt(tokenStart);
+        val current = buffer.get(tokenStart)
         if (Character.isWhitespace(current)) {
-            tokenEnd = tokenStart + 1;
-            while (tokenEnd < endOffset && Character.isWhitespace(buffer.charAt(tokenEnd))) {
-                tokenEnd++;
+            tokenEnd = tokenStart + 1
+            while (tokenEnd < endOffset && Character.isWhitespace(buffer.get(tokenEnd))) {
+                tokenEnd++
             }
-            tokenType = TokenType.WHITE_SPACE;
-        } else if (current == '/' && tokenStart + 1 < endOffset && buffer.charAt(tokenStart + 1) == '/') {
-            tokenEnd = tokenStart + 2;
-            while (tokenEnd < endOffset && buffer.charAt(tokenEnd) != '\n' && buffer.charAt(tokenEnd) != '\r') {
-                tokenEnd++;
+            tokenType = TokenType.WHITE_SPACE
+        } else if (current == '/' && tokenStart + 1 < endOffset && buffer.get(tokenStart + 1) == '/') {
+            tokenEnd = tokenStart + 2
+            while (tokenEnd < endOffset && buffer.get(tokenEnd) != '\n' && buffer.get(tokenEnd) != '\r') {
+                tokenEnd++
             }
-            tokenType = LINE_COMMENT;
-        } else if (current == '/' && tokenStart + 1 < endOffset && buffer.charAt(tokenStart + 1) == '*') {
-            tokenEnd = tokenStart + 2;
-            while (tokenEnd + 1 < endOffset && !(buffer.charAt(tokenEnd) == '*' && buffer.charAt(tokenEnd + 1) == '/')) {
-                tokenEnd++;
+            tokenType = PowerFxTokenTypes.LINE_COMMENT
+        } else if (current == '/' && tokenStart + 1 < endOffset && buffer.get(tokenStart + 1) == '*') {
+            tokenEnd = tokenStart + 2
+            while (tokenEnd + 1 < endOffset && !(buffer.get(tokenEnd) == '*' && buffer.get(tokenEnd + 1) == '/')) {
+                tokenEnd++
             }
-            tokenEnd = Math.min(endOffset, tokenEnd + 2);
-            tokenType = BLOCK_COMMENT;
+            tokenEnd = min(endOffset, tokenEnd + 2)
+            tokenType = PowerFxTokenTypes.BLOCK_COMMENT
         } else if (current == '"') {
-            lexString();
+            lexString()
         } else if (current == '\'') {
-            lexQuotedIdentifier();
+            lexQuotedIdentifier()
         } else if (Character.isDigit(current)
-                || current == '.' && tokenStart + 1 < endOffset && Character.isDigit(buffer.charAt(tokenStart + 1))) {
-            lexNumber();
+            || current == '.' && tokenStart + 1 < endOffset && Character.isDigit(buffer.get(tokenStart + 1))
+        ) {
+            lexNumber()
         } else if (isIdentifierStart(current)) {
-            lexIdentifier();
+            lexIdentifier()
         } else if (isOperator(current)) {
-            lexOperator();
+            lexOperator()
         } else if (isPunctuation(current)) {
-            tokenEnd = tokenStart + 1;
-            tokenType = PUNCTUATION;
+            tokenEnd = tokenStart + 1
+            tokenType = PowerFxTokenTypes.PUNCTUATION
         } else {
-            tokenEnd = tokenStart + 1;
-            tokenType = TokenType.BAD_CHARACTER;
+            tokenEnd = tokenStart + 1
+            tokenType = TokenType.BAD_CHARACTER
         }
     }
 
-    private void lexString() {
-        tokenEnd = tokenStart + 1;
-        boolean terminated = false;
+    private fun lexString() {
+        tokenEnd = tokenStart + 1
+        var terminated = false
         while (tokenEnd < endOffset) {
-            if (buffer.charAt(tokenEnd++) == '"') {
-                if (tokenEnd < endOffset && buffer.charAt(tokenEnd) == '"') {
-                    tokenEnd++;
+            if (buffer.get(tokenEnd++) == '"') {
+                if (tokenEnd < endOffset && buffer.get(tokenEnd) == '"') {
+                    tokenEnd++
                 } else {
-                    terminated = true;
-                    break;
+                    terminated = true
+                    break
                 }
             }
         }
-        tokenType = terminated ? STRING : PowerFxTokenTypes.UNTERMINATED_STRING;
+        tokenType = if (terminated) PowerFxTokenTypes.STRING else PowerFxTokenTypes.UNTERMINATED_STRING
     }
 
-    private void lexQuotedIdentifier() {
-        tokenEnd = tokenStart + 1;
-        boolean terminated = false;
+    private fun lexQuotedIdentifier() {
+        tokenEnd = tokenStart + 1
+        var terminated = false
         while (tokenEnd < endOffset) {
-            if (buffer.charAt(tokenEnd++) == '\'') {
-                if (tokenEnd < endOffset && buffer.charAt(tokenEnd) == '\'') {
-                    tokenEnd++;
+            if (buffer.get(tokenEnd++) == '\'') {
+                if (tokenEnd < endOffset && buffer.get(tokenEnd) == '\'') {
+                    tokenEnd++
                 } else {
-                    terminated = true;
-                    break;
+                    terminated = true
+                    break
                 }
             }
         }
-        tokenType = terminated ? PowerFxTokenTypes.QUOTED_IDENTIFIER : PowerFxTokenTypes.UNTERMINATED_IDENTIFIER;
+        tokenType = if (terminated) PowerFxTokenTypes.QUOTED_IDENTIFIER else PowerFxTokenTypes.UNTERMINATED_IDENTIFIER
     }
 
-    private void lexNumber() {
-        tokenEnd = tokenStart;
-        while (tokenEnd < endOffset && Character.isDigit(buffer.charAt(tokenEnd))) {
-            tokenEnd++;
+    private fun lexNumber() {
+        tokenEnd = tokenStart
+        while (tokenEnd < endOffset && Character.isDigit(buffer.get(tokenEnd))) {
+            tokenEnd++
         }
-        if (tokenEnd < endOffset && buffer.charAt(tokenEnd) == '.') {
-            tokenEnd++;
-            while (tokenEnd < endOffset && Character.isDigit(buffer.charAt(tokenEnd))) {
-                tokenEnd++;
+        if (tokenEnd < endOffset && buffer.get(tokenEnd) == '.') {
+            tokenEnd++
+            while (tokenEnd < endOffset && Character.isDigit(buffer.get(tokenEnd))) {
+                tokenEnd++
             }
         }
-        if (tokenEnd < endOffset && (buffer.charAt(tokenEnd) == 'e' || buffer.charAt(tokenEnd) == 'E')) {
-            int exponentEnd = tokenEnd + 1;
-            if (exponentEnd < endOffset && (buffer.charAt(exponentEnd) == '+' || buffer.charAt(exponentEnd) == '-')) {
-                exponentEnd++;
+        if (tokenEnd < endOffset && (buffer.get(tokenEnd) == 'e' || buffer.get(tokenEnd) == 'E')) {
+            var exponentEnd = tokenEnd + 1
+            if (exponentEnd < endOffset && (buffer.get(exponentEnd) == '+' || buffer.get(exponentEnd) == '-')) {
+                exponentEnd++
             }
-            int digitsStart = exponentEnd;
-            while (exponentEnd < endOffset && Character.isDigit(buffer.charAt(exponentEnd))) {
-                exponentEnd++;
+            val digitsStart = exponentEnd
+            while (exponentEnd < endOffset && Character.isDigit(buffer.get(exponentEnd))) {
+                exponentEnd++
             }
             if (exponentEnd > digitsStart) {
-                tokenEnd = exponentEnd;
+                tokenEnd = exponentEnd
             }
         }
-        tokenType = NUMBER;
+        tokenType = PowerFxTokenTypes.NUMBER
     }
 
-    private void lexIdentifier() {
-        tokenEnd = tokenStart + 1;
-        while (tokenEnd < endOffset && isIdentifierPart(buffer.charAt(tokenEnd))) {
-            tokenEnd++;
+    private fun lexIdentifier() {
+        tokenEnd = tokenStart + 1
+        while (tokenEnd < endOffset && isIdentifierPart(buffer.get(tokenEnd))) {
+            tokenEnd++
         }
-        String word = buffer.subSequence(tokenStart, tokenEnd).toString();
+        val word = buffer.subSequence(tokenStart, tokenEnd).toString()
         if (PowerFxCatalog.find(word) != null && isFunctionCall(tokenEnd)) {
-            tokenType = FUNCTION;
+            tokenType = PowerFxTokenTypes.FUNCTION
         } else if (isKeyword(word)) {
-            tokenType = KEYWORD;
+            tokenType = PowerFxTokenTypes.KEYWORD
         } else {
-            tokenType = IDENTIFIER;
+            tokenType = PowerFxTokenTypes.IDENTIFIER
         }
     }
 
-    private void lexOperator() {
-        tokenEnd = tokenStart + 1;
+    private fun lexOperator() {
+        tokenEnd = tokenStart + 1
         if (tokenEnd < endOffset) {
-            char next = buffer.charAt(tokenEnd);
-            if ((buffer.charAt(tokenStart) == '<' && (next == '=' || next == '>'))
-                    || (buffer.charAt(tokenStart) == '>' && next == '=')
-                    || (buffer.charAt(tokenStart) == '&' && next == '&')
-                    || (buffer.charAt(tokenStart) == '|' && next == '|')
-                    || (buffer.charAt(tokenStart) == ':' && next == '=')) {
-                tokenEnd++;
+            val next = buffer.get(tokenEnd)
+            if ((buffer.get(tokenStart) == '<' && (next == '=' || next == '>'))
+                || (buffer.get(tokenStart) == '>' && next == '=')
+                || (buffer.get(tokenStart) == '&' && next == '&')
+                || (buffer.get(tokenStart) == '|' && next == '|')
+                || (buffer.get(tokenStart) == ':' && next == '=')
+            ) {
+                tokenEnd++
             }
         }
-        tokenType = OPERATOR;
+        tokenType = PowerFxTokenTypes.OPERATOR
     }
 
-    private boolean isFunctionCall(int offset) {
-        while (offset < endOffset && Character.isWhitespace(buffer.charAt(offset))) {
-            offset++;
+    private fun isFunctionCall(offset: Int): Boolean {
+        var offset = offset
+        while (offset < endOffset && Character.isWhitespace(buffer.get(offset))) {
+            offset++
         }
-        return offset < endOffset && buffer.charAt(offset) == '(';
+        return offset < endOffset && buffer.get(offset) == '('
     }
 
-    private static boolean isKeyword(String word) {
-        for (String keyword : KEYWORDS) {
-            if (keyword.equalsIgnoreCase(word)) {
-                return true;
+    companion object {
+        const val XML_TEXT_PREFIX: String = "/* PowerFx XML text */"
+        private val KEYWORDS = arrayOf<String?>(
+            "As", "false", "in", "exactin", "Not", "Or", "Self", "Parent", "ThisItem", "ThisRecord", "true", "And"
+        )
+
+        fun decodeEntities(text: String): String {
+            val decoded = StringBuilder()
+            var offset = 0
+            while (offset < text.length) {
+                val end: Int = entityEnd(text, offset, text.length)
+                val value = if (end < 0) -1 else entityValue(text.substring(offset, end))
+                if (value >= 0) {
+                    decoded.append(value.toChar())
+                    offset = end
+                } else {
+                    decoded.append(text.get(offset++))
+                }
+            }
+            return decoded.toString()
+        }
+
+        private fun entityEnd(text: CharSequence, start: Int, end: Int): Int {
+            if (text.get(start) != '&') return -1
+            var i = start + 1
+            while (i < end && i - start <= 12) {
+                if (text.get(i) == ';') return i + 1
+                if (!Character.isLetterOrDigit(text.get(i)) && text.get(i) != '#') return -1
+                i++
+            }
+            return -1
+        }
+
+        private fun entityValue(entity: String): Int {
+            when (entity) {
+                "&lt;" -> return '<'.code
+                "&gt;" -> return '>'.code
+                "&amp;" -> return '&'.code
+                "&quot;" -> return '"'.code
+                "&apos;" -> return '\''.code
+                else -> {
+                    if (!entity.startsWith("&#")) return -1
+                    try {
+                        val hex = entity.startsWith("&#x") || entity.startsWith("&#X")
+                        val value = entity.substring(if (hex) 3 else 2, entity.length - 1).toInt(if (hex) 16 else 10)
+                        return if (value > 0 && value <= Character.MAX_VALUE.code && !Character.isSurrogate(value.toChar())) value else -1
+                    } catch (ignored: NumberFormatException) {
+                        return -1
+                    }
+                }
             }
         }
-        return false;
-    }
 
-    private static boolean isIdentifierStart(char value) {
-        return Character.isLetter(value) || value == '_';
-    }
+        private fun isKeyword(word: String): Boolean {
+            for (keyword in KEYWORDS) {
+                if (keyword.equals(word, ignoreCase = true)) {
+                    return true
+                }
+            }
+            return false
+        }
 
-    private static boolean isIdentifierPart(char value) {
-        int type = Character.getType(value);
-        return Character.isLetterOrDigit(value) || value == '_' || type == Character.NON_SPACING_MARK
-                || type == Character.COMBINING_SPACING_MARK || type == Character.CONNECTOR_PUNCTUATION
-                || type == Character.FORMAT;
-    }
+        private fun isIdentifierStart(value: Char): Boolean {
+            return Character.isLetter(value) || value == '_'
+        }
 
-    private static boolean isOperator(char value) {
-        return "+-*/^=&|<>!%".indexOf(value) >= 0;
-    }
+        private fun isIdentifierPart(value: Char): Boolean {
+            val type = Character.getType(value)
+            return Character.isLetterOrDigit(value) || value == '_' || type == Character.NON_SPACING_MARK.toInt() || type == Character.COMBINING_SPACING_MARK.toInt() || type == Character.CONNECTOR_PUNCTUATION.toInt() || type == Character.FORMAT.toInt()
+        }
 
-    private static boolean isPunctuation(char value) {
-        return "()[]{},.;:@".indexOf(value) >= 0;
+        private fun isOperator(value: Char): Boolean {
+            return "+-*/^=&|<>!%".indexOf(value) >= 0
+        }
+
+        private fun isPunctuation(value: Char): Boolean {
+            return "()[]{},.;:@".indexOf(value) >= 0
+        }
     }
 }

@@ -8,10 +8,10 @@
     <depends>com.intellij.modules.xml</depends>
 
     <extensions defaultExtensionNs="com.intellij">
-        <xml.schemaProvider implementation="com.puppyworkbooks.rider.xml.WorkbookXmlSchemaProvider"/>
-        <lang.parserDefinition language="PowerFx" implementationClass="com.puppyworkbooks.rider.powerfx.PowerFxParserDefinition"/>
-        <lang.syntaxHighlighterFactory language="PowerFx" implementationClass="com.puppyworkbooks.rider.powerfx.PowerFxSyntaxHighlighterFactory"/>
-        <completion.contributor language="PowerFx" implementationClass="com.puppyworkbooks.rider.powerfx.PowerFxCompletionContributor"/>
-        <multiHostInjector implementation="com.puppyworkbooks.rider.xml.WorkbookPowerFxInjector"/>
+        <xml.schemaProvider implementation="rider.xml.WorkbookXmlSchemaProvider"/>
+        <lang.parserDefinition language="PowerFx" implementationClass="rider.powerfx.PowerFxParserDefinition"/>
+        <lang.syntaxHighlighterFactory language="PowerFx" implementationClass="rider.powerfx.PowerFxSyntaxHighlighterFactory"/>
+        <completion.contributor language="PowerFx" implementationClass="rider.powerfx.PowerFxCompletionContributor"/>
+        <multiHostInjector implementation="rider.xml.WorkbookPowerFxInjector"/>
     </extensions>
 </idea-plugin>
