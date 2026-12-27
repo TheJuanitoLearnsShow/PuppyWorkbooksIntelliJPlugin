@@ -16,6 +16,24 @@ class PowerFxInjectedHighlightingTest : BasePlatformTestCase() {
         assertNoForcedAttributeKeyAt(highlights, source.indexOf("Value"))
     }
 
+    fun testHighlightsCallsAndFieldsInInjectedRecordValueDefinitions() {
+        val source = """
+            <WorkSheet><Cells><WorkCell><Formula>{
+                Min: If(InputRecord.Temperature &lt; State.Min, InputRecord.Temperature, State.Min),
+                Sum: InputRecord.Temperature + State.Sum,
+                Max: If(InputRecord.Temperature &gt; State.Max, InputRecord.Temperature, State.Max)
+            }</Formula></WorkCell></Cells></WorkSheet>
+        """.trimIndent()
+        myFixture.configureByText(XmlFileType.INSTANCE, source)
+
+        val highlights = myFixture.doHighlighting()
+        assertAttributeKeyAt(highlights, source.indexOf("Min:"), "POWERFX_RECORD_FIELD")
+        assertAttributeKeyAt(highlights, source.indexOf("Sum:"), "POWERFX_RECORD_FIELD")
+        assertAttributeKeyAt(highlights, source.indexOf("Max:"), "POWERFX_RECORD_FIELD")
+        assertAttributeKeyAt(highlights, source.indexOf("If("), "POWERFX_FUNCTION")
+        assertAttributeKeyAt(highlights, source.lastIndexOf("If("), "POWERFX_FUNCTION")
+    }
+
     private fun assertAttributeKeyAt(highlights: List<HighlightInfo>, offset: Int, expected: String) {
         val keysAtOffset = highlights
             .filter { it.startOffset == offset }

@@ -51,11 +51,8 @@ class PowerFxParser : PsiParser {
                 if (isSymbol(builder, ".") || isSymbol(builder, "!")) {
                     builder.advanceLexer()
                     if (isName(builder)) {
-                        if (isSymbol(builder, OPEN_PARENTHESIS)) {
-                            markCurrentToken(builder, PowerFxTokenTypes.FUNCTION_NAME)
+                        if (consumeNameBefore(builder, OPEN_PARENTHESIS, PowerFxTokenTypes.FUNCTION_NAME)) {
                             parseDelimitedExpressions(builder, CLOSE_PARENTHESIS)
-                        } else {
-                            builder.advanceLexer()
                         }
                     } else if (!builder.eof()) {
                         builder.error("Expected a name after the reference operator")
@@ -105,11 +102,10 @@ class PowerFxParser : PsiParser {
             }
             if (isName(builder)) {
                 val name = builder.getTokenText().toString()
-                if (!isBooleanLiteral(name) && isSymbol(builder, OPEN_PARENTHESIS)) {
-                    markCurrentToken(builder, PowerFxTokenTypes.FUNCTION_NAME)
-                    parseDelimitedExpressions(builder, CLOSE_PARENTHESIS)
-                } else {
+                if (isBooleanLiteral(name)) {
                     builder.advanceLexer()
+                } else if (consumeNameBefore(builder, OPEN_PARENTHESIS, PowerFxTokenTypes.FUNCTION_NAME)) {
+                    parseDelimitedExpressions(builder, CLOSE_PARENTHESIS)
                 }
                 return true
             }
@@ -151,11 +147,7 @@ class PowerFxParser : PsiParser {
                     builder.error("Expected a field name in the record")
                     builder.advanceLexer()
                 } else {
-                    if (isSymbol(builder, ":")) {
-                        markCurrentToken(builder, PowerFxTokenTypes.RECORD_FIELD_NAME)
-                    } else {
-                        builder.advanceLexer()
-                    }
+                    consumeNameBefore(builder, ":", PowerFxTokenTypes.RECORD_FIELD_NAME)
                 }
                 if (isSymbol(builder, ":")) {
                     builder.advanceLexer()
@@ -208,10 +200,15 @@ class PowerFxParser : PsiParser {
             }
         }
 
-        private fun markCurrentToken(builder: PsiBuilder, elementType: IElementType) {
+        private fun consumeNameBefore(builder: PsiBuilder, followingSymbol: String, elementType: IElementType): Boolean {
             val marker = builder.mark()
             builder.advanceLexer()
-            marker.done(elementType)
+            if (isSymbol(builder, followingSymbol)) {
+                marker.done(elementType)
+                return true
+            }
+            marker.drop()
+            return false
         }
 
         private fun isDisambiguatedIdentifier(builder: PsiBuilder): Boolean {

@@ -16,9 +16,25 @@ class PowerFxParserTest : BasePlatformTestCase() {
         assertNoSyntaxErrors("Math.Round(12.5)")
     }
 
+    fun testParsesFunctionCallsInRecordValues() {
+        assertNoSyntaxErrors(
+            """
+            {
+                Min: If(InputRecord.Temperature < State.Min, InputRecord.Temperature, State.Min),
+                Sum: InputRecord.Temperature + State.Sum,
+                Cnt: 1 + State.Cnt,
+                Max: If(InputRecord.Temperature > State.Max, InputRecord.Temperature, State.Max)
+            }
+            """.trimIndent()
+        )
+        assertNoSyntaxErrors("{ Result: If /* comment */ (Value, Math.Round(Other), Fallback) }")
+        assertNoSyntaxErrors("{ Result: Math.If(Value, { Nested: If(Other, 1, 0) }, Fallback) }")
+    }
+
     fun testReportsMalformedOperatorAndExpressionSyntax() {
         assertHasSyntaxErrors("1 + * 2")
         assertHasSyntaxErrors("If(Amount >, \"yes\", \"no\")")
+        assertHasSyntaxErrors("{ Result: If(Value, Fallback }")
         assertHasSyntaxErrors("1 +")
         assertHasSyntaxErrors("If(Amount")
         assertHasSyntaxErrors("\"unterminated")
