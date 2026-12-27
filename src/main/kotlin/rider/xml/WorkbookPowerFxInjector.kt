@@ -10,7 +10,6 @@ import com.intellij.psi.xml.XmlTag
 import com.intellij.psi.xml.XmlText
 import rider.powerfx.PowerFxLanguage
 import rider.powerfx.PowerFxLexer
-import java.util.List
 
 class WorkbookPowerFxInjector : MultiHostInjector {
     override fun getLanguagesToInject(registrar: MultiHostRegistrar, context: PsiElement) {
@@ -40,7 +39,5 @@ class WorkbookPowerFxInjector : MultiHostInjector {
             .doneInjecting()
     }
 
-    override fun elementsToInjectIn(): MutableList<out Class<out PsiElement?>?> {
-        return List.of<Class<XmlText?>?>(XmlText::class.java as Class<XmlText?>?)
-    }
+    override fun elementsToInjectIn(): List<Class<out PsiElement>> = listOf(XmlText::class.java)
 }

@@ -17,4 +17,23 @@ class PowerFxCatalogTest {
         Assert.assertEquals("message, traceSeverity, customRecord, traceOptions", find("Trace")!!.parameters)
         Assert.assertNotNull(find("With"))
     }
+
+    @Test
+    fun lookupsPreserveBlankParametersAndIgnoreCase() {
+        Assert.assertEquals("", find("blank")!!.parameters)
+        Assert.assertSame(find("Abs"), find("aBs"))
+        Assert.assertNull(find(null))
+    }
+
+    @Test
+    fun catalogListIsImmutable() {
+        Assert.assertThrows(UnsupportedOperationException::class.java) {
+            (all() as MutableList<PowerFxFunction>).clear()
+        }
+    }
+
+    @Test
+    fun tokenTypesUseTheLanguageSingleton() {
+        Assert.assertSame(PowerFxLanguage, PowerFxTokenTypes.IDENTIFIER.language)
+    }
 }

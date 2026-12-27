@@ -47,7 +47,7 @@ class PowerFxParserDefinition : ParserDefinition {
     }
 
     companion object {
-        private val FILE = IFileElementType(PowerFxLanguage.INSTANCE)
+        private val FILE = IFileElementType(PowerFxLanguage)
         private val COMMENTS = TokenSet.create(
             PowerFxTokenTypes.LINE_COMMENT,
             PowerFxTokenTypes.BLOCK_COMMENT

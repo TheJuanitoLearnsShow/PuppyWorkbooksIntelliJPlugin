@@ -3,7 +3,7 @@ package rider.powerfx
 import com.intellij.openapi.fileTypes.LanguageFileType
 import javax.swing.Icon
 
-class PowerFxFileType private constructor() : LanguageFileType(PowerFxLanguage.INSTANCE) {
+class PowerFxFileType private constructor() : LanguageFileType(PowerFxLanguage) {
     override fun getName(): String {
         return "Power Fx"
     }

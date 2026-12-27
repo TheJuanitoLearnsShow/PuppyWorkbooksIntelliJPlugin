@@ -4,12 +4,13 @@ import java.io.BufferedReader
 import java.io.IOException
 import java.io.InputStreamReader
 import java.nio.charset.StandardCharsets
+import java.util.Locale
 
 object PowerFxCatalog {
-    private val FUNCTIONS: MutableList<PowerFxFunction?> = loadFunctions()
+    private val FUNCTIONS: List<PowerFxFunction> = loadFunctions()
 
     @JvmStatic
-    fun all(): MutableList<PowerFxFunction?> {
+    fun all(): List<PowerFxFunction> {
         return FUNCTIONS
     }
 
@@ -18,22 +19,19 @@ object PowerFxCatalog {
         if (name == null) {
             return null
         }
-        val normalized = name.lowercase()
-        return FUNCTIONS.stream()
-            .filter { function: PowerFxFunction? -> function!!.name.lowercase() == normalized }
-            .findFirst()
-            .orElse(null)
+        val normalized = name.lowercase(Locale.ROOT)
+        return FUNCTIONS.firstOrNull { function -> function.name.lowercase(Locale.ROOT) == normalized }
     }
 
-    private fun loadFunctions(): MutableList<PowerFxFunction?> {
+    private fun loadFunctions(): List<PowerFxFunction> {
         val resource = PowerFxCatalog::class.java.getResourceAsStream("/powerfx/functions.tsv")
         checkNotNull(resource) { "Power Fx function catalog is missing" }
 
         try {
             BufferedReader(InputStreamReader(resource, StandardCharsets.UTF_8)).use { reader ->
                 return reader.lines()
-                    .filter { line: String? -> !line!!.isBlank() && !line.startsWith("#") }
-                    .map<PowerFxFunction?> { obj: String? -> PowerFxCatalog.parseFunction() }
+                    .filter { line -> line.isNotBlank() && !line.startsWith("#") }
+                    .map(::parseFunction)
                     .toList()
             }
         } catch (exception: IOException) {
@@ -42,8 +40,8 @@ object PowerFxCatalog {
     }
 
     private fun parseFunction(line: String): PowerFxFunction {
-        val parts: Array<String?> = line.split("\\|".toRegex(), limit = 3).toTypedArray()
-        check(!(parts.size != 3 || parts[0]!!.isBlank())) { "Invalid Power Fx function catalog row: " + line }
+        val parts = line.split("\\|".toRegex(), limit = 3)
+        check(parts.size == 3 && parts[0].isNotBlank()) { "Invalid Power Fx function catalog row: $line" }
         return PowerFxFunction(parts[0], parts[1], parts[2])
     }
 }

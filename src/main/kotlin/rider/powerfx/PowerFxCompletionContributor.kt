@@ -10,8 +10,8 @@ class PowerFxCompletionContributor : CompletionContributor() {
     init {
         extend(
             CompletionType.BASIC,
-            PlatformPatterns.psiElement().withLanguage(PowerFxLanguage.INSTANCE),
-            object : CompletionProvider<CompletionParameters?>() {
+            PlatformPatterns.psiElement().withLanguage(PowerFxLanguage),
+            object : CompletionProvider<CompletionParameters>() {
                 override fun addCompletions(
                     parameters: CompletionParameters,
                     context: ProcessingContext,
@@ -29,7 +29,7 @@ class PowerFxCompletionContributor : CompletionContributor() {
             })
     }
 
-    private class FunctionInsertHandler : InsertHandler<LookupElement?> {
+    private class FunctionInsertHandler : InsertHandler<LookupElement> {
         override fun handleInsert(context: InsertionContext, item: LookupElement) {
             val offset = context.getTailOffset()
             val document = context.getDocument().getCharsSequence()

@@ -19,7 +19,6 @@ import rider.xml.WorkbookXmlSupport.hasWorkbookRoot
 import rider.xml.WorkbookXmlSupport.schemaForRoot
 import java.nio.file.Path
 import java.util.*
-import java.util.function.Function
 
 class WorkbookXmlSupportTest : BasePlatformTestCase() {
     @Throws(Exception::class)
@@ -189,17 +188,17 @@ class WorkbookXmlSupportTest : BasePlatformTestCase() {
         return myFixture.configureByText(XmlFileType.INSTANCE, xml) as XmlFile
     }
 
-    private fun isPowerFx(file: XmlFile?, name: String): Boolean {
+    private fun isPowerFx(file: XmlFile, name: String): Boolean {
         return isPowerFx(file, name, 0)
     }
 
-    private fun isPowerFx(file: XmlFile?, name: String, index: Int): Boolean {
-        val tags = PsiTreeUtil.findChildrenOfType<XmlTag?>(file, XmlTag::class.java)
-        return tags.stream()
-            .filter { tag: XmlTag? -> name == tag.getLocalName() }
-            .skip(index.toLong())
-            .findFirst()
-            .map<Boolean?>(Function { obj: XmlTag? ->  obj.isPowerFxContentTag() })
-            .orElse(false)!!
+    private fun isPowerFx(file: XmlFile, name: String, index: Int): Boolean {
+        val tags = PsiTreeUtil.findChildrenOfType<XmlTag>(file, XmlTag::class.java)
+        return tags.asSequence()
+            .filter { tag -> name == tag.getLocalName() }
+            .drop(index)
+            .firstOrNull()
+            ?.let(WorkbookXmlSupport::isPowerFxContentTag)
+            ?: false
     }
 }
